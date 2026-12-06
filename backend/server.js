@@ -641,14 +641,14 @@ app.patch('/api/admin/bookings/:id', authenticateToken, async (req, res) => {
 
     const updateRes = await db.query(
       `UPDATE bookings
-       SET booking_date = $1,
-           booking_time = $2,
-           status = $3,
-           notes = $4,
-           expires_at = CASE WHEN $3 = 'potvrdjena' THEN NULL ELSE expires_at END,
-           confirmed_by = CASE WHEN $3 = 'potvrdjena' THEN $5 ELSE confirmed_by END,
-           confirmed_at = CASE WHEN $3 = 'potvrdjena' AND status != 'potvrdjena' THEN NOW() ELSE confirmed_at END,
-           cancelled_at = CASE WHEN $3 = 'otkazana' AND status != 'otkazana' THEN NOW() ELSE cancelled_at END
+SET booking_date = $1,
+    booking_time = $2,
+    status = $3::booking_status,
+    notes = $4,
+    expires_at = CASE WHEN $3::booking_status = 'potvrdjena'::booking_status THEN NULL ELSE expires_at END,
+    confirmed_by = CASE WHEN $3::booking_status = 'potvrdjena'::booking_status THEN $5 ELSE confirmed_by END,
+    confirmed_at = CASE WHEN $3::booking_status = 'potvrdjena'::booking_status AND status != 'potvrdjena'::booking_status THEN NOW() ELSE confirmed_at END,
+    cancelled_at = CASE WHEN $3::booking_status = 'otkazana'::booking_status AND status != 'otkazana'::booking_status THEN NOW() ELSE cancelled_at END
        WHERE id = $6
        RETURNING id, client_name, client_phone, client_email, booking_date::text, booking_time::text, status, notes, created_at`,
       [nextDate, nextTime, nextStatus, nextNotes, req.user.id, id]
