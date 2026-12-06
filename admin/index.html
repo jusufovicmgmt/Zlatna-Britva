@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zlatna Britva | Administratorski Portal</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#080808" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#080808',
+            charcoal: '#121212',
+            surface: '#181818',
+            gold: {
+              DEFAULT: '#C6A04A',
+              light: '#D8BD7A'
+            },
+            neutralGray: '#9CA3AF'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      background-color: #080808;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080808; }
+    ::-webkit-scrollbar-thumb { background: #262626; }
+    ::-webkit-scrollbar-thumb:hover { background: #C6A04A; }
+  </style>
+</head>
+<body class="bg-obsidian text-white min-h-screen antialiased selection:bg-gold selection:text-obsidian">
+
+  <!-- =====================================================================
+       1. LOGIN STRANICA (PRISTUP SAMO OVLAŠTENIM KORISNICIMA)
+       ===================================================================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-charcoal border border-white/10 rounded-lg p-8 shadow-2xl">
+      <div class="text-center mb-8">
+        <img src="../Logo_2.jpg" onerror="this.style.display='none'" alt="Zlatna Britva" class="w-16 h-16 rounded mx-auto mb-4 border border-gold/40 object-cover" />
+        <h1 class="font-serif text-2xl font-bold tracking-[0.18em] text-white">ZLATNA BRITVA</h1>
+        <p class="text-xs uppercase tracking-[0.2em] text-gold mt-1">Administratorski Portal</p>
+      </div>
+
+      <form id="login-form" class="space-y-5">
+        <div>
+          <label for="login-email" class="block text-xs uppercase tracking-wider text-neutralGray mb-2">Email adresa</label>
+          <input
+            type="email"
+            id="login-email"
+            required
+            autocomplete="username"
+            placeholder="admin@zlatnabritva.com"
+            class="w-full px-4 py-3 rounded bg-obsidian border border-white/15 text-white focus:outline-none focus:border-gold transition-colors"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs uppercase tracking-wider text-neutralGray mb-2">Lozinka</label>
+          <input
+            type="password"
+            id="login-password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full px-4 py-3 rounded bg-obsidian border border-white/15 text-white focus:outline-none focus:border-gold transition-colors"
+          />
+        </div>
+
+        <div id="login-error" class="hidden p-3 rounded bg-red-950/50 border border-red-500/40 text-xs text-red-300"></div>
+
+        <button
+          type="submit"
+          id="login-submit-btn"
+          class="w-full py-3.5 rounded bg-gold hover:bg-gold-light text-obsidian font-semibold text-xs uppercase tracking-[0.15em] transition-colors cursor-pointer"
+        >
+          Prijavi se na sistem
+        </button>
+      </form>
+
+      <p class="text-center text-xs text-neutralGray/60 mt-6">
+        Pristup dozvoljen isključivo osoblju salona Zlatna Britva.
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. GLAVNI ADMINISTRATORSKI PORTAL (ZAŠTIĆENO)
+       ===================================================================== -->
+  <div id="admin-app" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Lijevi navigacijski meni -->
+    <aside class="w-full lg:w-64 bg-charcoal border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col shrink-0">
+      <div class="p-6 border-b border-white/10 flex items-center justify-between lg:justify-start gap-3">
+        <div class="flex items-center gap-3">
+          <img src="../Logo_2.jpg" onerror="this.style.display='none'" alt="Logo" class="w-10 h-10 rounded border border-gold/40 object-cover" />
+          <div>
+            <p class="font-serif text-sm font-bold tracking-[0.15em] text-white">ZLATNA BRITVA</p>
+            <p class="text-[11px] text-gold uppercase tracking-wider">Admin Panel</p>
+          </div>
+        </div>
+        <button id="mobile-admin-nav-btn" class="lg:hidden p-2 text-neutralGray hover:text-white">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="admin-nav" class="hidden lg:flex flex-col p-4 space-y-1.5 flex-1">
+        <button data-tab="dashboard" class="nav-tab-btn active flex items-center gap-3 px-4 py-3 rounded text-sm font-medium text-left transition-colors bg-gold text-obsidian">
+          <span>Kontrolna tabla (Dashboard)</span>
+        </button>
+        <button data-tab="bookings" class="nav-tab-btn flex items-center gap-3 px-4 py-3 rounded text-sm font-medium text-left text-neutralGray hover:bg-white/5 hover:text-white transition-colors">
+          <span>Upravljanje rezervacijama</span>
+        </button>
+        <button data-tab="schedule" class="nav-tab-btn flex items-center gap-3 px-4 py-3 rounded text-sm font-medium text-left text-neutralGray hover:bg-white/5 hover:text-white transition-colors">
+          <span>Radno vrijeme i neradni dani</span>
+        </button>
+        <button data-tab="staff" id="nav-tab-staff" class="nav-tab-btn hidden flex items-center gap-3 px-4 py-3 rounded text-sm font-medium text-left text-neutralGray hover:bg-white/5 hover:text-white transition-colors">
+          <span>Radnici i dozvole</span>
+        </button>
+        <button data-tab="account" class="nav-tab-btn flex items-center gap-3 px-4 py-3 rounded text-sm font-medium text-left text-neutralGray hover:bg-white/5 hover:text-white transition-colors">
+          <span>Moj profil i lozinka</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10">
+        <div class="mb-3 px-2">
+          <p id="current-user-name" class="text-sm font-medium text-white truncate"></p>
+          <p id="current-user-role" class="text-xs text-gold uppercase tracking-wider"></p>
+        </div>
+        <button id="logout-btn" class="w-full py-2.5 px-4 rounded border border-red-500/40 text-red-300 hover:bg-red-500/10 text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer">
+          Odjava sa sistema
+        </button>
+      </div>
+    </aside>
+
+    <!-- Glavni sadržaj -->
+    <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+
+      <!-- Toast obavijest -->
+      <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 px-5 py-3.5 rounded bg-charcoal border border-gold text-sm text-white shadow-xl"></div>
+
+      <!-- =================================================================
+           TAB 1: DASHBOARD (GLAVNA ADMINISTRATORSKA STRANICA)
+           ================================================================= -->
+      <section id="tab-dashboard" class="tab-section space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">KONTROLNA TABLA</h2>
+            <p class="text-sm text-neutralGray mt-1">Pregled rezervacija i statistike poslovanja u realnom vremenu.</p>
+          </div>
+          <div class="flex gap-3">
+            <button id="refresh-dashboard-btn" class="px-4 py-2.5 rounded bg-charcoal border border-white/15 hover:border-gold text-xs uppercase tracking-wider font-semibold cursor-pointer">
+              Osvježi podatke
+            </button>
+            <button id="quick-add-booking-btn" class="px-4 py-2.5 rounded bg-gold hover:bg-gold-light text-obsidian text-xs uppercase tracking-wider font-semibold cursor-pointer">
+              + Nova rezervacija
+            </button>
+          </div>
+        </div>
+
+        <!-- Statistika kartice -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="bg-charcoal border border-white/10 rounded p-5">
+            <p class="text-xs text-neutralGray uppercase tracking-wider">Današnje rezervacije</p>
+            <p id="stat-today" class="text-3xl font-bold text-white mt-2">0</p>
+          </div>
+          <div class="bg-charcoal border border-gold/40 rounded p-5">
+            <p class="text-xs text-gold uppercase tracking-wider">Na čekanju potvrde</p>
+            <p id="stat-pending" class="text-3xl font-bold text-gold mt-2">0</p>
+          </div>
+          <div class="bg-charcoal border border-emerald-500/30 rounded p-5">
+            <p class="text-xs text-emerald-400 uppercase tracking-wider">Potvrđene</p>
+            <p id="stat-confirmed" class="text-3xl font-bold text-emerald-400 mt-2">0</p>
+          </div>
+          <div class="bg-charcoal border border-red-500/30 rounded p-5">
+            <p class="text-xs text-red-400 uppercase tracking-wider">Otkazane</p>
+            <p id="stat-cancelled" class="text-3xl font-bold text-red-400 mt-2">0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-charcoal border border-white/10 rounded p-5">
+            <p class="text-xs text-neutralGray uppercase tracking-wider">Ova sedmica (aktivne)</p>
+            <p id="stat-week" class="text-2xl font-bold text-white mt-1">0</p>
+          </div>
+          <div class="bg-charcoal border border-white/10 rounded p-5">
+            <p class="text-xs text-neutralGray uppercase tracking-wider">Ovaj mjesec (aktivne)</p>
+            <p id="stat-month" class="text-2xl font-bold text-white mt-1">0</p>
+          </div>
+          <div class="bg-charcoal border border-white/10 rounded p-5">
+            <p class="text-xs text-neutralGray uppercase tracking-wider">Ukupno svih rezervacija</p>
+            <p id="stat-alltime" class="text-2xl font-bold text-white mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Današnje rezervacije & Sljedeći zakazani termini -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-charcoal border border-white/10 rounded p-6">
+            <h3 class="font-serif text-lg font-bold text-white mb-4">DANAŠNJI TERMINI</h3>
+            <div id="dashboard-today-list" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-charcoal border border-white/10 rounded p-6">
+            <h3 class="font-serif text-lg font-bold text-white mb-4">SLJEDEĆI ZAKAZANI TERMINI</h3>
+            <div id="dashboard-upcoming-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Pregledni mjesečni kalendar zauzetosti -->
+        <div class="bg-charcoal border border-white/10 rounded p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-serif text-lg font-bold text-white">MJESEČNI KALENDAR ZAUZETOSTI</h3>
+            <div class="flex items-center gap-3">
+              <button id="dash-cal-prev" class="px-3 py-1.5 rounded bg-obsidian border border-white/15 text-xs cursor-pointer">←</button>
+              <span id="dash-cal-label" class="text-sm font-semibold uppercase tracking-wider"></span>
+              <button id="dash-cal-next" class="px-3 py-1.5 rounded bg-obsidian border border-white/15 text-xs cursor-pointer">→</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-2 text-center text-xs text-neutralGray mb-2">
+            <div>PON</div><div>UTO</div><div>SRI</div><div>ČET</div><div>PET</div><div>SUB</div><div>NED</div>
+          </div>
+          <div id="dash-cal-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 2: UPRAVLJANJE REZERVACIJAMA
+           ================================================================= -->
+      <section id="tab-bookings" class="tab-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">UPRAVLJANJE REZERVACIJAMA</h2>
+            <p class="text-sm text-neutralGray mt-1">Potvrđujte, otkazujte, mijenjajte termine ili ručno dodajte klijente.</p>
+          </div>
+          <button id="open-manual-booking-btn" class="px-5 py-3 rounded bg-gold hover:bg-gold-light text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">
+            + Ručno dodaj rezervaciju
+          </button>
+        </div>
+
+        <!-- Pretraga i filteri -->
+        <div class="bg-charcoal border border-white/10 rounded p-4 grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <input
+            type="text"
+            id="filter-search"
+            placeholder="Pretraga po imenu ili telefonu..."
+            class="px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-gold"
+          />
+          <select id="filter-status" class="px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-gold">
+            <option value="">Svi statusi</option>
+            <option value="na_cekanju">Na čekanju</option>
+            <option value="potvrdjena">Potvrđena</option>
+            <option value="otkazana">Otkazana</option>
+          </select>
+          <input
+            type="date"
+            id="filter-date"
+            class="px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white focus:outline-none focus:border-gold"
+          />
+          <button id="reset-filters-btn" class="px-4 py-2.5 rounded border border-white/15 hover:border-gold text-xs uppercase tracking-wider font-semibold cursor-pointer">
+            Poništi filtere
+          </button>
+        </div>
+
+        <!-- Tabela rezervacija -->
+        <div class="bg-charcoal border border-white/10 rounded overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 text-xs uppercase tracking-wider text-neutralGray bg-obsidian/50">
+                <th class="p-4">Klijent</th>
+                <th class="p-4">Telefon</th>
+                <th class="p-4">Datum i vrijeme</th>
+                <th class="p-4">Kreirano</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Akcije</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-table-body" class="divide-y divide-white/10 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: RADNO VRIJEME, NERADNI DANI I BLOKADE TERMINA
+           ================================================================= -->
+      <section id="tab-schedule" class="tab-section hidden space-y-8">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">RADNO VRIJEME I NERADNI DANI</h2>
+          <p class="text-sm text-neutralGray mt-1">Sve promjene se odmah primjenjuju na javni kalendar rezervacija.</p>
+        </div>
+
+        <!-- Standardno radno vrijeme -->
+        <form id="salon-settings-form" class="bg-charcoal border border-white/10 rounded p-6 space-y-6">
+          <h3 class="font-serif text-lg font-bold text-gold">OSNOVNO RADNO VRIJEME SALONA</h3>
+
+          <div>
+            <label class="block text-xs uppercase tracking-wider text-neutralGray mb-3">Radni dani u sedmici</label>
+            <div class="flex flex-wrap gap-3" id="working-days-checkboxes">
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="1" class="wd-cb accent-[#C6A04A]" /> Ponedjeljak</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="2" class="wd-cb accent-[#C6A04A]" /> Utorak</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="3" class="wd-cb accent-[#C6A04A]" /> Srijeda</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="4" class="wd-cb accent-[#C6A04A]" /> Četvrtak</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="5" class="wd-cb accent-[#C6A04A]" /> Petak</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="6" class="wd-cb accent-[#C6A04A]" /> Subota</label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded bg-obsidian border border-white/15 text-sm cursor-pointer"><input type="checkbox" value="0" class="wd-cb accent-[#C6A04A]" /> Nedjelja</label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs text-neutralGray mb-1">Početak rada</label>
+              <input type="time" id="set-work-start" required class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-neutralGray mb-1">Kraj rada</label>
+              <input type="time" id="set-work-end" required class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-neutralGray mb-1">Trajanje termina (min)</label>
+              <select id="set-slot-duration" class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-white">
+                <option value="15">15 minuta</option>
+                <option value="20">20 minuta</option>
+                <option value="30">30 minuta</option>
+                <option value="45">45 minuta</option>
+                <option value="60">60 minuta</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-neutralGray mb-1">Istek nepotvrđenih (min)</label>
+              <input type="number" id="set-pending-exp" min="0" max="1440" class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Email za obavijesti salona</label>
+            <input type="email" id="set-notif-email" required class="w-full max-w-md px-3 py-2.5 rounded bg-obsidian border border-white/15 text-white" />
+          </div>
+
+          <button type="submit" id="save-settings-btn" class="px-6 py-3 rounded bg-gold hover:bg-gold-light text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">
+            Sačuvaj postavke radnog vremena
+          </button>
+        </form>
+
+        <!-- Godišnji odmori / Neradni dani & Pojedinačno blokiranje termina -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-charcoal border border-white/10 rounded p-6 space-y-4">
+            <h3 class="font-serif text-lg font-bold text-white">NERADNI DANI / GODIŠNJI ODMOR</h3>
+            <form id="add-special-day-form" class="flex flex-col sm:flex-row gap-3">
+              <input type="date" id="special-date-input" required class="px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+              <input type="text" id="special-reason-input" placeholder="Razlog (npr. Godišnji odmor)" class="flex-1 px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+              <button type="submit" class="px-4 py-2.5 rounded bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">Dodaj</button>
+            </form>
+            <div id="special-days-list" class="divide-y divide-white/10 text-sm"></div>
+          </div>
+
+          <div class="bg-charcoal border border-white/10 rounded p-6 space-y-4">
+            <h3 class="font-serif text-lg font-bold text-white">POJEDINAČNO BLOKIRANJE TERMINA</h3>
+            <form id="add-blocked-slot-form" class="flex flex-col sm:flex-row gap-3">
+              <input type="date" id="block-date-input" required class="px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+              <input type="time" id="block-time-input" required class="px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+              <input type="text" id="block-reason-input" placeholder="Razlog (npr. Pauza)" class="flex-1 px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+              <button type="submit" class="px-4 py-2.5 rounded bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">Blokiraj</button>
+            </form>
+            <div id="blocked-slots-list" class="divide-y divide-white/10 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: RADNICI I DOZVOLE (SAMO GLAVNI ADMIN)
+           ================================================================= -->
+      <section id="tab-staff" class="tab-section hidden space-y-6">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">RADNICI I DOZVOLE</h2>
+          <p class="text-sm text-neutralGray mt-1">Kreirajte sigurne račune za frizere/radnike salona.</p>
+        </div>
+
+        <form id="create-staff-form" class="bg-charcoal border border-white/10 rounded p-6 grid grid-cols-1 sm:grid-cols-5 gap-4 items-end">
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Ime i prezime</label>
+            <input type="text" id="staff-name" required class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Email</label>
+            <input type="email" id="staff-email" required class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Lozinka (min. 8)</label>
+            <input type="password" id="staff-password" required minlength="8" class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Uloga</label>
+            <select id="staff-role" class="w-full px-3 py-2.5 rounded bg-obsidian border border-white/15 text-sm text-white">
+              <option value="radnik">Radnik (Frizer)</option>
+              <option value="admin">Glavni Administrator</option>
+            </select>
+          </div>
+          <button type="submit" class="py-2.5 px-4 rounded bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">Kreiraj račun</button>
+        </form>
+
+        <div class="bg-charcoal border border-white/10 rounded overflow-hidden">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-xs uppercase text-neutralGray bg-obsidian/50">
+                <th class="p-4">Ime i prezime</th>
+                <th class="p-4">Email</th>
+                <th class="p-4">Uloga</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right">Akcija</th>
+              </tr>
+            </thead>
+            <tbody id="staff-table-body" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 5: MOJ PROFIL I PROMJENA LOZINKE
+           ================================================================= -->
+      <section id="tab-account" class="tab-section hidden max-w-lg space-y-6">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-white">PROMJENA LOZINKE</h2>
+          <p class="text-sm text-neutralGray mt-1">Redovno mijenjajte lozinku radi maksimalne sigurnosti salona.</p>
+        </div>
+
+        <form id="change-password-form" class="bg-charcoal border border-white/10 rounded p-6 space-y-4">
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Trenutna lozinka</label>
+            <input type="password" id="cp-current" required class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Nova lozinka (min. 8 karaktera)</label>
+            <input type="password" id="cp-new" required minlength="8" class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white" />
+          </div>
+          <button type="submit" class="px-6 py-3 rounded bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">
+            Ažuriraj lozinku
+          </button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL ZA RUČNI UNOS ILI IZMJENU REZERVACIJE
+       ===================================================================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden bg-obsidian/90 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-charcoal border border-white/15 rounded w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="booking-modal-title" class="font-serif text-lg font-bold text-white">NOVA REZERVACIJA</h3>
+        <button id="close-booking-modal" class="text-neutralGray hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <form id="modal-booking-form" class="space-y-4">
+        <input type="hidden" id="mb-id" />
+        <div>
+          <label class="block text-xs text-neutralGray mb-1">Ime i prezime klijenta</label>
+          <input type="text" id="mb-name" required class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-neutralGray mb-1">Broj telefona</label>
+          <input type="tel" id="mb-phone" required class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Datum</label>
+            <input type="date" id="mb-date" required class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-neutralGray mb-1">Vrijeme</label>
+            <input type="time" id="mb-time" required class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-neutralGray mb-1">Status</label>
+          <select id="mb-status" class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white text-sm">
+            <option value="potvrdjena">Potvrđena</option>
+            <option value="na_cekanju">Na čekanju</option>
+            <option value="otkazana">Otkazana</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-neutralGray mb-1">Napomena</label>
+          <input type="text" id="mb-notes" class="w-full px-3.5 py-2.5 rounded bg-obsidian border border-white/15 text-white text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" id="cancel-booking-modal" class="px-4 py-2.5 rounded border border-white/15 text-xs uppercase tracking-wider cursor-pointer">Odustani</button>
+          <button type="submit" class="px-5 py-2.5 rounded bg-gold text-obsidian font-semibold text-xs uppercase tracking-wider cursor-pointer">Sačuvaj</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.ZLATNA_BRITVA_API_URL || '';
+    let authToken = localStorage.getItem('zb_admin_token') || '';
+    let currentUser = null;
+    let dashCalYear = new Date().getFullYear();
+    let dashCalMonth = new Date().getMonth() + 1;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function formatDateBs(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.slice(0, 10).split('-');
+      return `${d}.${m}.${y}.`;
+    }
+
+    function statusBadge(status) {
+      if (status === 'potvrdjena') {
+        return '<span class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Potvrđena</span>';
+      }
+      if (status === 'otkazana') {
+        return '<span class="px-2.5 py-1 rounded text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/40">Otkazana</span>';
+      }
+      return '<span class="px-2.5 py-1 rounded text-xs font-semibold bg-gold/20 text-gold border border-gold/40">Na čekanju</span>';
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+        ...(options.headers || {})
+      };
+      const res = await fetch(`${API_BASE}${url}`, {
+        ...options,
+        headers,
+        credentials: 'include'
+      });
+      if (res.status === 401 || res.status === 403) {
+        if (!url.includes('/api/auth/login') && !url.includes('/change-password')) {
+          handleLogout();
+        }
+      }
+      return res;
+    }
+
+    // 1. AUTENTIFIKACIJA I ZAŠTITA STRANICA
+    async function checkSession() {
+      if (!authToken) {
+        showLoginView();
+        return;
+      }
+      try {
+        const res = await apiFetch('/api/auth/me');
+        if (!res.ok) {
+          showLoginView();
+          return;
+        }
+        const data = await res.json();
+        currentUser = data.user;
+        initAdminApp();
+      } catch (e) {
+        showLoginView();
+      }
+    }
+
+    function showLoginView() {
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('admin-app').classList.add('hidden');
+    }
+
+    function initAdminApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('admin-app').classList.remove('hidden');
+      document.getElementById('current-user-name').textContent = currentUser.full_name || currentUser.fullName;
+      document.getElementById('current-user-role').textContent =
+        currentUser.role === 'admin' ? 'Glavni Administrator' : 'Radnik / Frizer';
+
+      if (currentUser.role === 'admin') {
+        document.getElementById('nav-tab-staff').classList.remove('hidden');
+      } else {
+        document.getElementById('nav-tab-staff').classList.add('hidden');
+      }
+
+      loadDashboard();
+      loadBookings();
+      loadScheduleSettings();
+      if (currentUser.role === 'admin') loadStaff();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit-btn');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Provjera...';
+
+      try {
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('login-email').value,
+            password: document.getElementById('login-password').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Prijava neuspješna.';
+          errBox.classList.remove('hidden');
+        } else {
+          authToken = data.token;
+          localStorage.setItem('zb_admin_token', authToken);
+          currentUser = data.user;
+          initAdminApp();
+        }
+      } catch (err) {
+        errBox.textContent = 'Greška pri povezivanju sa serverom.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Prijavi se na sistem';
+      }
+    });
+
+    async function handleLogout() {
+      await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      authToken = '';
+      currentUser = null;
+      localStorage.removeItem('zb_admin_token');
+      showLoginView();
+    }
+
+    document.getElementById('logout-btn').addEventListener('click', handleLogout);
+
+    // Navigacija po tabovima
+    document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+          b.classList.remove('bg-gold', 'text-obsidian');
+          b.classList.add('text-neutralGray');
+        });
+        btn.classList.add('bg-gold', 'text-obsidian');
+        btn.classList.remove('text-neutralGray');
+
+        document.querySelectorAll('.tab-section').forEach((sec) => sec.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('mobile-admin-nav-btn').addEventListener('click', () => {
+      document.getElementById('admin-nav').classList.toggle('hidden');
+    });
+
+    // 2. DASHBOARD & KALENDAR
+    async function loadDashboard() {
+      const res = await apiFetch('/api/admin/dashboard');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById('stat-today').textContent = data.stats.today_total;
+      document.getElementById('stat-pending').textContent = data.stats.pending_total;
+      document.getElementById('stat-confirmed').textContent = data.stats.confirmed_total;
+      document.getElementById('stat-cancelled').textContent = data.stats.cancelled_total;
+      document.getElementById('stat-week').textContent = data.stats.week_total;
+      document.getElementById('stat-month').textContent = data.stats.month_total;
+      document.getElementById('stat-alltime').textContent = data.stats.all_time_total;
+
+      const todayList = document.getElementById('dashboard-today-list');
+      todayList.innerHTML = data.todayBookings.length
+        ? data.todayBookings.map(renderCompactBookingCard).join('')
+        : '<p class="text-sm text-neutralGray">Nema zakazanih termina za danas.</p>';
+
+      const upcomingList = document.getElementById('dashboard-upcoming-list');
+      upcomingList.innerHTML = data.upcomingBookings.length
+        ? data.upcomingBookings.map(renderCompactBookingCard).join('')
+        : '<p class="text-sm text-neutralGray">Nema nadolazećih rezervacija.</p>';
+
+      renderDashboardCalendar();
+    }
+
+    function renderCompactBookingCard(b) {
+      return `
+        <div class="p-3.5 rounded bg-obsidian border border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-white text-sm">${b.client_name} <span class="text-gold ml-2">${b.booking_time.slice(0, 5)} h</span></p>
+            <p class="text-xs text-neutralGray">${formatDateBs(b.booking_date)} • <a href="tel:${b.client_phone}" class="hover:text-white">${b.client_phone}</a></p>
+          </div>
+          <div class="flex items-center gap-2">
+            ${statusBadge(b.status)}
+            ${
+              b.status === 'na_cekanju'
+                ? `<button onclick="quickConfirm('${b.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer">Potvrdi</button>`
+                : ''
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderDashboardCalendar() {
+      const MONTHS = ['JANUAR','FEBRUAR','MART','APRIL','MAJ','JUNI','JULI','AVGUST','SEPTEMBAR','OKTOBAR','NOVEMBAR','DECEMBAR'];
+      document.getElementById('dash-cal-label').textContent = `${MONTHS[dashCalMonth - 1]} ${dashCalYear}`;
+
+      const res = await fetch(`${API_BASE}/api/public/availability?year=${dashCalYear}&month=${dashCalMonth}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const grid = document.getElementById('dash-cal-grid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(dashCalYear, dashCalMonth - 1, 1).getDay();
+      const offset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(dashCalYear, dashCalMonth, 0).getDate();
+
+      for (let i = 0; i < offset; i++) grid.appendChild(document.createElement('div'));
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${dashCalYear}-${String(dashCalMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const info = data.days[iso] || { dayStatus: 'nedostupan', slots: {} };
+        const bookedCount = Object.values(info.slots || {}).filter((s) => s === 'rezervisan').length;
+
+        const cell = document.createElement('div');
+        let cls = 'p-2 rounded border text-center text-xs ';
+        if (info.dayStatus === 'nedostupan') cls += 'bg-white/5 border-transparent text-neutralGray/40';
+        else if (info.dayStatus === 'popunjen') cls += 'bg-red-600/20 border-red-500/50 text-red-200';
+        else cls += 'bg-emerald-600/15 border-emerald-500/40 text-emerald-200';
+
+        cell.className = cls;
+        cell.innerHTML = `<div class="font-bold">${d}</div><div class="text-[10px] opacity-80">${bookedCount > 0 ? bookedCount + ' zauz.' : '-'}</div>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById('dash-cal-prev').addEventListener('click', () => {
+      dashCalMonth--;
+      if (dashCalMonth < 1) { dashCalMonth = 12; dashCalYear--; }
+      renderDashboardCalendar();
+    });
+    document.getElementById('dash-cal-next').addEventListener('click', () => {
+      dashCalMonth++;
+      if (dashCalMonth > 12) { dashCalMonth = 1; dashCalYear++; }
+      renderDashboardCalendar();
+    });
+    document.getElementById('refresh-dashboard-btn').addEventListener('click', () => {
+      loadDashboard();
+      loadBookings();
+      showToast('Podaci su osvježeni.');
+    });
+
+    // 3. UPRAVLJANJE REZERVACIJAMA
+    async function loadBookings() {
+      const params = new URLSearchParams();
+      const s = document.getElementById('filter-search').value;
+      const st = document.getElementById('filter-status').value;
+      const dt = document.getElementById('filter-date').value;
+      if (s) params.set('search', s);
+      if (st) params.set('status', st);
+      if (dt) params.set('date', dt);
+
+      const res = await apiFetch(`/api/admin/bookings?${params.toString()}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const tbody = document.getElementById('bookings-table-body');
+      if (!data.bookings.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-neutralGray">Nema pronađenih rezervacija.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.bookings.map((b) => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="p-4">
+            <div class="font-medium text-white">${b.client_name}</div>
+            ${b.notes ? `<div class="text-xs text-neutralGray mt-0.5">${b.notes}</div>` : ''}
+          </td>
+          <td class="p-4"><a href="tel:${b.client_phone}" class="text-gold hover:underline">${b.client_phone}</a></td>
+          <td class="p-4 font-medium">${formatDateBs(b.booking_date)} u ${b.booking_time.slice(0, 5)} h</td>
+          <td class="p-4 text-xs text-neutralGray">${new Date(b.created_at).toLocaleString('bs-BA')}</td>
+          <td class="p-4">${statusBadge(b.status)}</td>
+          <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
+            ${b.status !== 'potvrdjena' ? `<button onclick="quickConfirm('${b.id}')" class="px-2.5 py-1 rounded bg-emerald-600/30 border border-emerald-500 text-emerald-200 text-xs cursor-pointer">Potvrdi</button>` : ''}
+            ${b.status !== 'otkazana' ? `<button onclick="quickCancel('${b.id}')" class="px-2.5 py-1 rounded bg-amber-600/20 border border-amber-500/60 text-amber-200 text-xs cursor-pointer">Otkaži</button>` : ''}
+            <button onclick='openEditBooking(${JSON.stringify(b)})' class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white text-xs cursor-pointer">Izmijeni</button>
+            <button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1 rounded bg-red-600/20 border border-red-500/50 text-red-300 text-xs cursor-pointer">Obriši</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.quickConfirm = async (id) => {
+      const res = await apiFetch(`/api/admin/bookings/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'potvrdjena' })
+      });
+      if (res.ok) {
+        showToast('Rezervacija potvrđena! Termin je sada zauzet na stranici.');
+        loadDashboard();
+        loadBookings();
+      }
+    };
+
+    window.quickCancel = async (id) => {
+      if (!confirm('Da li ste sigurni da želite otkazati ovu rezervaciju? Termin će se ponovo osloboditi.')) return;
+      const res = await apiFetch(`/api/admin/bookings/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'otkazana' })
+      });
+      if (res.ok) {
+        showToast('Rezervacija otkazana. Termin je oslobođen.');
+        loadDashboard();
+        loadBookings();
+      }
+    };
+
+    window.deleteBooking = async (id) => {
+      if (!confirm('PAŽNJA: Trajno brisanje rezervacije iz baze. Nastaviti?')) return;
+      const res = await apiFetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('Rezervacija je trajno obrisana.');
+        loadDashboard();
+        loadBookings();
+      }
+    };
+
+    ['filter-search', 'filter-status', 'filter-date'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', loadBookings);
+    });
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-status').value = '';
+      document.getElementById('filter-date').value = '';
+      loadBookings();
+    });
+
+    // Modal za ručni unos / izmjenu
+    const bookingModal = document.getElementById('booking-modal');
+    function openManualModal() {
+      document.getElementById('booking-modal-title').textContent = 'RUČNI UNOS REZERVACIJE';
+      document.getElementById('mb-id').value = '';
+      document.getElementById('modal-booking-form').reset();
+      document.getElementById('mb-name').disabled = false;
+      document.getElementById('mb-phone').disabled = false;
+      bookingModal.classList.remove('hidden');
+      bookingModal.classList.add('flex');
+    }
+
+    window.openEditBooking = (b) => {
+      document.getElementById('booking-modal-title').textContent = 'IZMJENA REZERVACIJE';
+      document.getElementById('mb-id').value = b.id;
+      document.getElementById('mb-name').value = b.client_name;
+      document.getElementById('mb-phone').value = b.client_phone;
+      document.getElementById('mb-date').value = b.booking_date.slice(0, 10);
+      document.getElementById('mb-time').value = b.booking_time.slice(0, 5);
+      document.getElementById('mb-status').value = b.status;
+      document.getElementById('mb-notes').value = b.notes || '';
+      bookingModal.classList.remove('hidden');
+      bookingModal.classList.add('flex');
+    };
+
+    document.getElementById('open-manual-booking-btn').addEventListener('click', openManualModal);
+    document.getElementById('quick-add-booking-btn').addEventListener('click', openManualModal);
+    document.getElementById('close-booking-modal').addEventListener('click', () => bookingModal.classList.add('hidden'));
+    document.getElementById('cancel-booking-modal').addEventListener('click', () => bookingModal.classList.add('hidden'));
+
+    document.getElementById('modal-booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('mb-id').value;
+      const payload = {
+        clientName: document.getElementById('mb-name').value,
+        clientPhone: document.getElementById('mb-phone').value,
+        bookingDate: document.getElementById('mb-date').value,
+        bookingTime: document.getElementById('mb-time').value,
+        status: document.getElementById('mb-status').value,
+        notes: document.getElementById('mb-notes').value
+      };
+
+      const res = id
+        ? await apiFetch(`/api/admin/bookings/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
+        : await apiFetch('/api/admin/bookings', { method: 'POST', body: JSON.stringify(payload) });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Greška pri čuvanju.');
+        return;
+      }
+
+      bookingModal.classList.add('hidden');
+      showToast(id ? 'Rezervacija ažurirana.' : 'Nova rezervacija sačuvana.');
+      loadDashboard();
+      loadBookings();
+    });
+
+    // 4. RADNO VRIJEME, NERADNI DANI I BLOKADE
+    async function loadScheduleSettings() {
+      const res = await apiFetch('/api/admin/schedule-settings');
+      if (!res.ok) return;
+      const data = await res.json();
+      const s = data.settings;
+
+      document.querySelectorAll('.wd-cb').forEach((cb) => {
+        cb.checked = s.working_days.includes(Number(cb.value));
+      });
+      document.getElementById('set-work-start').value = s.work_start.slice(0, 5);
+      document.getElementById('set-work-end').value = s.work_end.slice(0, 5);
+      document.getElementById('set-slot-duration').value = s.slot_duration_minutes;
+      document.getElementById('set-pending-exp').value = s.pending_expiration_minutes;
+      document.getElementById('set-notif-email').value = s.notification_email;
+
+      const spList = document.getElementById('special-days-list');
+      spList.innerHTML = data.specialDays.length
+        ? data.specialDays.map((d) => `
+          <div class="py-2.5 flex items-center justify-between">
+            <span><strong class="text-gold">${formatDateBs(d.special_date)}</strong> — ${d.reason || 'Neradni dan'}</span>
+            <button onclick="removeSpecialDay('${d.id}')" class="text-xs text-red-400 hover:underline cursor-pointer">Ukloni</button>
+          </div>`).join('')
+        : '<p class="py-2 text-xs text-neutralGray">Nema definisanih posebnih neradnih dana.</p>';
+
+      const blList = document.getElementById('blocked-slots-list');
+      blList.innerHTML = data.blockedSlots.length
+        ? data.blockedSlots.map((b) => `
+          <div class="py-2.5 flex items-center justify-between">
+            <span><strong class="text-gold">${formatDateBs(b.block_date)} u ${b.block_time.slice(0, 5)} h</strong> — ${b.reason || 'Blokirano'}</span>
+            <button onclick="removeBlockedSlot('${b.id}')" class="text-xs text-red-400 hover:underline cursor-pointer">Deblokiraj</button>
+          </div>`).join('')
+        : '<p class="py-2 text-xs text-neutralGray">Nema pojedinačno blokiranih termina.</p>';
+    }
+
+    document.getElementById('salon-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const workingDays = Array.from(document.querySelectorAll('.wd-cb:checked')).map((cb) => Number(cb.value));
+      const res = await apiFetch('/api/admin/schedule-settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          workingDays,
+          workStart: document.getElementById('set-work-start').value,
+          workEnd: document.getElementById('set-work-end').value,
+          slotDurationMinutes: document.getElementById('set-slot-duration').value,
+          pendingExpirationMinutes: document.getElementById('set-pending-exp').value,
+          notificationEmail: document.getElementById('set-notif-email').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Samo glavni administrator može mijenjati osnovno radno vrijeme.');
+      showToast('Postavke radnog vremena su sačuvane i aktivne.');
+      renderDashboardCalendar();
+    });
+
+    document.getElementById('add-special-day-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/special-days', {
+        method: 'POST',
+        body: JSON.stringify({
+          specialDate: document.getElementById('special-date-input').value,
+          isClosed: true,
+          reason: document.getElementById('special-reason-input').value
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        loadScheduleSettings();
+        showToast('Neradni dan je dodat.');
+      }
+    });
+
+    window.removeSpecialDay = async (id) => {
+      await apiFetch(`/api/admin/special-days/${id}`, { method: 'DELETE' });
+      loadScheduleSettings();
+      showToast('Posebni dan je uklonjen.');
+    };
+
+    document.getElementById('add-blocked-slot-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/blocked-slots', {
+        method: 'POST',
+        body: JSON.stringify({
+          blockDate: document.getElementById('block-date-input').value,
+          blockTime: document.getElementById('block-time-input').value,
+          reason: document.getElementById('block-reason-input').value
+        })
+      });
+      if (res.ok) {
+        e.target.reset();
+        loadScheduleSettings();
+        showToast('Termin je blokiran.');
+      }
+    });
+
+    window.removeBlockedSlot = async (id) => {
+      await apiFetch(`/api/admin/blocked-slots/${id}`, { method: 'DELETE' });
+      loadScheduleSettings();
+      showToast('Termin je ponovo slobodan.');
+    };
+
+    // 5. RADNICI I LOZINKA
+    async function loadStaff() {
+      const res = await apiFetch('/api/admin/staff');
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('staff-table-body').innerHTML = data.staff.map((u) => `
+        <tr>
+          <td class="p-4 font-medium">${u.full_name}</td>
+          <td class="p-4 text-neutralGray">${u.email}</td>
+          <td class="p-4 uppercase text-xs text-gold">${u.role}</td>
+          <td class="p-4">${u.is_active ? '<span class="text-emerald-400">Aktivan</span>' : '<span class="text-red-400">Deaktiviran</span>'}</td>
+          <td class="p-4 text-right">
+            <button onclick="toggleStaff('${u.id}')" class="px-3 py-1 rounded border border-white/15 text-xs cursor-pointer">
+              ${u.is_active ? 'Deaktiviraj' : 'Aktiviraj'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('create-staff-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await apiFetch('/api/admin/staff', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: document.getElementById('staff-name').value,
+          email: document.getElementById('staff-email').value,
+          password: document.getElementById('staff-password').value,
+          role: document.getElementById('staff-role').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      e.target.reset();
+      loadStaff();
+      showToast('Novi korisnički račun je kreiran.');
+    });
+
+    window.toggleStaff = async (id) => {
+      const res = await apiFetch(`/api/admin/staff/${id}/toggle`, { method: 'PATCH' });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      loadStaff();
+    };
+
+    document.getElementById('change-password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await apiFetch('/api/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({
+          currentPassword: document.getElementById('cp-current').value,
+          newPassword: document.getElementById('cp-new').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      e.target.reset();
+      showToast('Lozinka uspješno promijenjena!');
+    });
+
+    // Pokreni provjeru sesije pri učitavanju
+    checkSession();
+  </script>
+</body>
+</html>
